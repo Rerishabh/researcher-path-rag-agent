@@ -8,6 +8,37 @@ An AI-powered Google Cloud skill badge recommendation agent built for the Google
 - **Grounded Generation:** Uses `gemini-3.5-flash` via the Google Gen AI SDK on Vertex AI (`location="global"`) with strict catalog-only grounding and clickable source attribution.
 - **Web Chat Interface & Guardrails:** Serves an interactive Flask web UI with per-IP rate limiting (20 requests/minute), lifetime token cost tracking, and `X-Verify-Token` verification support.
 
+## Architecture Diagram
+
+```mermaid
+flowchart TD
+    User["User Browser<br/>Researcher Web UI"]
+    App["Google Cloud Run<br/>Flask + Gunicorn"]
+
+    subgraph Guardrails["Runtime Guardrails"]
+        RL["Per-IP Rate Limiter<br/>20 requests per minute"]
+        Budget["Lifetime Cost Guard<br/>Token Cost Tracking"]
+        Verify["X-Verify-Token<br/>Verification Check"]
+    end
+
+    subgraph BigQuery["Google BigQuery"]
+        Embed["ML.GENERATE_EMBEDDING"]
+        Search["VECTOR_SEARCH<br/>Top-4 Badge Matches"]
+        Embed --> Search
+    end
+
+    Gemini["Vertex AI<br/>Gemini 3.5 Flash"]
+
+    User -->|"POST /chat"| App
+    App --> RL
+    RL --> Budget
+    Budget --> Verify
+    Verify --> Embed
+    Search -->|"Retrieved Badge Context<br/>and Source Links"| App
+    App -->|"Grounded Prompt<br/>and Session History"| Gemini
+    Gemini -->|"Catalog-Grounded Answer"| App
+    App -->|"Markdown Response<br/>and Clickable Badge Links"| User
+
 ## Tech Stack
 
 - **Backend:** Python 3.11, Flask, Gunicorn
