@@ -8,7 +8,6 @@ An AI-powered Google Cloud skill badge recommendation agent built for the Google
 - **Grounded Generation:** Uses `gemini-3.5-flash` via the Google Gen AI SDK on Vertex AI (`location="global"`) with strict catalog-only grounding and clickable source attribution.
 - **Web Chat Interface & Guardrails:** Serves an interactive Flask web UI with per-IP rate limiting (20 requests/minute), lifetime token cost tracking, and `X-Verify-Token` verification support.
 
-## Architecture Diagram
 
 ## Architecture Diagram
 
