@@ -10,34 +10,37 @@ An AI-powered Google Cloud skill badge recommendation agent built for the Google
 
 ## Architecture Diagram
 
+## Architecture Diagram
+
 ```mermaid
 flowchart TD
-    User["User Browser<br/>Researcher Web UI"]
-    App["Google Cloud Run<br/>Flask + Gunicorn"]
+    User["User Browser / Researcher Web UI"]
+    App["Google Cloud Run / Flask + Gunicorn"]
 
     subgraph Guardrails["Runtime Guardrails"]
-        RL["Per-IP Rate Limiter<br/>20 requests per minute"]
-        Budget["Lifetime Cost Guard<br/>Token Cost Tracking"]
-        Verify["X-Verify-Token<br/>Verification Check"]
+        RL["Per-IP Rate Limiter / 20 requests per minute"]
+        Budget["Lifetime Cost Guard / Token Cost Tracking"]
+        Verify["X-Verify-Token / Verification Check"]
     end
 
     subgraph BigQuery["Google BigQuery"]
         Embed["ML.GENERATE_EMBEDDING"]
-        Search["VECTOR_SEARCH<br/>Top-4 Badge Matches"]
+        Search["VECTOR_SEARCH / Top-4 Badge Matches"]
         Embed --> Search
     end
 
-    Gemini["Vertex AI<br/>Gemini 3.5 Flash"]
+    Gemini["Vertex AI / Gemini 3.5 Flash"]
 
     User -->|"POST /chat"| App
     App --> RL
     RL --> Budget
     Budget --> Verify
     Verify --> Embed
-    Search -->|"Retrieved Badge Context<br/>and Source Links"| App
-    App -->|"Grounded Prompt<br/>and Session History"| Gemini
+    Search -->|"Retrieved Badge Context and Source Links"| App
+    App -->|"Grounded Prompt and Session History"| Gemini
     Gemini -->|"Catalog-Grounded Answer"| App
-    App -->|"Markdown Response<br/>and Clickable Badge Links"| User
+    App -->|"Markdown Response and Clickable Badge Links"| User
+```
 
 ## Tech Stack
 
